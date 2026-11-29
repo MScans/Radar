@@ -24,11 +24,10 @@ RADIUS_KM = 50
 RADIUS_MILES = 31                      # JobSpy's `distance` is in MILES (default 50 mi!)
 COUNTRY_INDEED = "France"
 JOBSPY_SITES = ["linkedin", "indeed"]  # HelloWork is not supported by JobSpy
-# Freshness: normal days look back 24h; Mondays look back 72h to cover the weekend
-# (the workflow does not run on Saturday/Sunday).
-IS_MONDAY = datetime.now().weekday() == 0
-HOURS_OLD = 72 if IS_MONDAY else 24
-FT_DAYS = 3 if IS_MONDAY else 1        # France Travail accepts 1, 3, 7, 14 or 31 days
+# Freshness: the workflow runs every day at 19:00 (Paris), so look back 24h.
+# Overlap is harmless: already-seen jobs are skipped before any AI call.
+HOURS_OLD = 24
+FT_DAYS = 1                            # France Travail accepts 1, 3, 7, 14 or 31 days
 RESULTS_WANTED = 15                    # per query; keep low to avoid LinkedIn 429s
 
 MAX_AI_CALLS_PER_RUN = 40              # protects the Gemini free-tier quota
@@ -87,21 +86,12 @@ TRACKS = [
     },
 ]
 
-# Short profile WITHOUT contact details. If the repo is public, prefer storing a
-# version of this text in the CANDIDATE_PROFILE secret (env var overrides it).
-DEFAULT_PROFILE = """
-Operations and site manager with ~7 years in serviced offices / tertiary real estate (Paris, London).
-- Site Director (2 sites of 4,500 and 6,500 m2): daily operations, technical and logistics management,
-  multi-provider coordination (catering, cleaning, reception, maintenance), contract negotiation,
-  operating budgets and reporting, client relations and renewals, events and F&B programming.
-- Earlier roles: Hospitality Manager, Office Manager, Client Experience Assistant.
-- Tools: Salesforce, SAP, Office, Canva. Languages: English C1, Spanish A2.
-- Training: Bachelor Communication & Marketing, BTS Communication, negotiation masterclass (2024),
-  Encadrant Technique d'Insertion.
-- Based in Marseille, driving licence. Looking for a useful, operational project; open to a career
-  change into agriculture (flowers, mushrooms, market gardening, direct sales) and agritourism.
-"""
-MY_PROFILE = os.environ.get("CANDIDATE_PROFILE") or DEFAULT_PROFILE
+# The candidate profile is read from the CANDIDATE_PROFILE secret / environment variable,
+# so nothing personal is stored in the repository.
+MY_PROFILE = (os.environ.get("CANDIDATE_PROFILE") or "").strip()
+if not MY_PROFILE:
+    raise SystemExit("CANDIDATE_PROFILE is missing: add it as a GitHub Actions secret "
+                     "(or export it locally) before running.")
 
 # Rules applied by the AI. Flags highlight issues; they never remove a job.
 FLAG_RULES = """

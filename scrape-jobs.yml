@@ -2,28 +2,50 @@ name: Daily Job Scraper
 
 on:
   schedule:
-    - cron: "0 6 * * 1-5" # Monday-Friday at 06:00 UTC
+    # Two UTC times; the "gate" step keeps only the one that is 19:xx in Paris
+    # (summer time = UTC+2, winter time = UTC+1). Minute 17 avoids GitHub's busy top of the hour.
+    - cron: "17 17 * * *"
+    - cron: "17 18 * * *"
   workflow_dispatch:       # Manual trigger button in GitHub Actions
 
 permissions:
   contents: write
 
+concurrency:
+  group: job-scraper
+  cancel-in-progress: false
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
     steps:
+      - name: Gate (run at 19:xx Paris time, or when started manually)
+        id: gate
+        run: |
+          HOUR=$(TZ=Europe/Paris date +%H)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$HOUR" = "19" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Paris hour is $HOUR, skipping."
+          fi
+
       - name: Checkout repo
+        if: steps.gate.outputs.run == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: steps.gate.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
         run: pip install -U python-jobspy requests beautifulsoup4 pandas google-genai
 
       - name: Run job hunter
+        if: steps.gate.outputs.run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
@@ -32,6 +54,7 @@ jobs:
         run: python job_hunter.py
 
       - name: Commit and push updated jobs
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
