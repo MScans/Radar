@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Tracker</title>
+  <style>
+    :root { --bg:#f8fafc; --fg:#0f172a; --muted:#475569; --card:#fff; --line:#e2e8f0; --accent:#0f172a;
+            --warn-bg:#fef3c7; --warn-fg:#92400e; --badge-bg:#eef2ff; --badge-fg:#3730a3; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0f172a; --fg:#e2e8f0; --muted:#94a3b8; --card:#1e293b; --line:#334155; --accent:#e2e8f0;
+              --warn-bg:#78350f; --warn-fg:#fde68a; --badge-bg:#312e81; --badge-fg:#c7d2fe; }
+    }
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: var(--bg); color: var(--fg); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; align-items: center; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .card.applied { border-left: 5px solid #16a34a; opacity: 0.85; }
+    .card.saved { border-left: 5px solid #2563eb; }
+    .top-row { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .badge { background: var(--badge-bg); color: var(--badge-fg); padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+    .flags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
+    .flag { background: var(--warn-bg); color: var(--warn-fg); padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.8rem; }
+    .reqs { font-size: 0.9rem; margin: 0.5rem 0 0; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    button, select, input, textarea { padding: 0.4rem 0.7rem; border-radius: 6px; border: 1px solid var(--line); font-size: 0.9rem; cursor: pointer; background: var(--card); color: var(--fg); font-family: inherit; }
+    textarea { width: 100%; box-sizing: border-box; margin-top: 0.6rem; cursor: text; }
+    a.open { background: var(--accent); color: var(--bg); padding: 0.4rem 0.7rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem; }
+    :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <h1>Automated Job Digest</h1>
+
+  <div class="toolbar">
+    <input id="searchInput" type="text" placeholder="Filter title, company, or summary..." />
+    <label>Min score:
+      <select id="minScore">
+        <option value="0">All</option><option value="5">5+</option><option value="6" selected>6+</option>
+        <option value="7">7+</option><option value="8">8+</option><option value="9">9+</option>
+      </select>
+    </label>
+    <select id="trackFilter"><option value="all">All tracks</option></select>
+    <select id="flagFilter">
+      <option value="all">Any flags</option>
+      <option value="none">No flags</option>
+      <option value="salary">Salary flag</option>
+      <option value="contract">Contract flag</option>
+      <option value="distance">Distance flag</option>
+      <option value="schedule">Schedule flag</option>
+      <option value="physical_outdoor">Physical / outdoor flag</option>
+    </select>
+    <select id="statusFilter">
+      <option value="active">Active (New + Saved + Applied)</option>
+      <option value="new">New only</option>
+      <option value="saved">Saved</option>
+      <option value="applied">Applied</option>
+      <option value="dismissed">Dismissed</option>
+    </select>
+    <button id="exportCsvBtn">Export CSV</button>
+    <button id="resetStatusBtn">Reset statuses</button>
+  </div>
+
+  <div id="jobsContainer">Loading jobs...</div>
+
+  <script>
+    const STORAGE_KEY = "job_statuses_v1";
+    const NOTES_KEY = "job_notes_v1";
+    const FLAG_LABELS = { salary: "Salary", contract: "Contract", distance: "Distance",
+                          schedule: "Schedule", physical_outdoor: "Physical / outdoor" };
+    let jobs = [];
+    const read = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch { return {}; } };
+    const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    let statuses = read(STORAGE_KEY);
+    let notes = read(NOTES_KEY);
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const safeHref = u => /^https?:\/\//i.test(u) ? esc(u) : "#";
+    const getStatus = job => statuses[job.url] || "new";
+    const flagTypes = job => (job.flags || []).map(f => f.type);
+
+    function setStatus(url, next) { statuses[url] = next; write(STORAGE_KEY, statuses); render(); }
+
+    function copyPitch(job) {
+      const text = `Hello ${job.company} team, I am interested in the ${job.title} position. ${job.fit_note || ""}`.trim();
+      navigator.clipboard.writeText(text).then(() => alert("Short outreach note copied."), () => alert("Copy failed."));
+    }
+
+    function exportCsv() {
+      const rows = [["Date", "Score", "Track", "Title", "Company", "Location", "Source", "Contract", "Salary", "Distance km", "Flags", "Diploma", "Experience", "Status", "Notes", "URL"]];
+      jobs.forEach(j => rows.push([j.date, j.score, j.track_label, j.title, j.company, j.location, j.source, j.contract, j.salary,
+        j.distance_km, (j.flags || []).map(f => `${f.type}: ${f.note}`).join(" | "), j.diploma_required, j.experience_required,
+        getStatus(j), notes[j.url], j.url]));
+      // Semicolon separator + BOM so a French/European Excel opens it correctly
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "jobs.csv";
+      a.click();
+    }
+
+    function fillTrackFilter() {
+      const sel = document.getElementById("trackFilter");
+      const tracks = [...new Map(jobs.filter(j => j.track).map(j => [j.track, j.track_label || j.track]))];
+      tracks.forEach(([id, label]) => sel.insertAdjacentHTML("beforeend", `<option value="${esc(id)}">${esc(label)}</option>`));
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const minScore = Number(document.getElementById("minScore").value);
+      const track = document.getElementById("trackFilter").value;
+      const flag = document.getElementById("flagFilter").value;
+      const statusMode = document.getElementById("statusFilter").value;
+      const container = document.getElementById("jobsContainer");
+
+      const filtered = jobs.filter(job => {
+        const st = getStatus(job);
+        const ft = flagTypes(job);
+        if ((job.score ?? 0) < minScore) return false;
+        if (track !== "all" && job.track !== track) return false;
+        if (flag === "none" && ft.length) return false;
+        if (flag !== "all" && flag !== "none" && !ft.includes(flag)) return false;
+        if (statusMode === "active" && st === "dismissed") return false;
+        if (statusMode !== "active" && st !== statusMode) return false;
+        if (q && !`${job.title} ${job.company} ${job.summary} ${job.fit_note}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) { container.innerHTML = "<p>No jobs match the current filters.</p>"; return; }
+
+      container.innerHTML = filtered.map(job => {
+        const st = getStatus(job);
+        const flags = (job.flags || []).map(f => `<span class="flag" title="${esc(f.note)}">⚠ ${esc(FLAG_LABELS[f.type] || f.type)}${f.note ? ": " + esc(f.note) : ""}</span>`).join("");
+        const reqs = [job.diploma_required && `Diploma: ${esc(job.diploma_required)}`, job.experience_required && `Experience: ${esc(job.experience_required)}`].filter(Boolean).join(" · ");
+        const key = encodeURIComponent(job.url);
+        return `
+          <div class="card ${esc(st)}">
+            <div class="top-row">
+              <div>
+                <strong>${esc(job.title)}</strong>, ${esc(job.company)}
+                <div class="meta">${esc(job.date)} · ${esc(job.location)}${job.distance_km != null ? " (~" + esc(job.distance_km) + " km)" : ""} · ${esc(job.track_label)} · ${esc(job.source)} · ${esc(job.contract || "contract n/a")} · ${esc(job.salary || "salary n/a")} · Status: <strong>${esc(st)}</strong></div>
+              </div>
+              <span class="badge">${esc(job.score ?? "?")}/10</span>
+            </div>
+            <p style="margin:0.6rem 0 0.3rem;">${esc(job.summary)}</p>
+            <p style="margin:0;font-size:0.9rem;"><strong>Fit:</strong> ${esc(job.fit_note)}</p>
+            ${flags ? `<div class="flags">${flags}</div>` : ""}
+            ${reqs ? `<p class="reqs">${reqs}</p>` : ""}
+            <textarea rows="1" data-note="${key}" placeholder="Notes">${esc(notes[job.url] || "")}</textarea>
+            <div class="actions">
+              <a class="open" href="${safeHref(job.url)}" target="_blank" rel="noopener">Open job</a>
+              <button data-act="saved" data-url="${key}">Save</button>
+              <button data-act="applied" data-url="${key}">Mark applied</button>
+              <button data-act="dismissed" data-url="${key}">Dismiss</button>
+              <button data-act="copy" data-url="${key}">Copy pitch</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll("button[data-act]").forEach(btn => btn.addEventListener("click", () => {
+        const url = decodeURIComponent(btn.dataset.url);
+        const job = jobs.find(j => j.url === url);
+        if (btn.dataset.act === "copy" && job) copyPitch(job);
+        else setStatus(url, btn.dataset.act);
+      }));
+      container.querySelectorAll("textarea[data-note]").forEach(ta => ta.addEventListener("change", () => {
+        notes[decodeURIComponent(ta.dataset.note)] = ta.value;
+        write(NOTES_KEY, notes);
+      }));
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./jobs.json?_=" + Date.now());
+        jobs = await res.json();
+        fillTrackFilter();
+        render();
+      } catch (err) {
+        document.getElementById("jobsContainer").innerHTML = "<p>Could not load <code>jobs.json</code> yet.</p>";
+      }
+    }
+
+    ["searchInput", "minScore", "trackFilter", "flagFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("resetStatusBtn").addEventListener("click", () => {
+      if (confirm("Reset all statuses? Notes are kept.")) { statuses = {}; write(STORAGE_KEY, statuses); render(); }
+    });
+
+    init();
+  </script>
+</body>
+</html>
