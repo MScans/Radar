@@ -23,17 +23,20 @@ MARSEILLE_INSEE = "13055"
 RADIUS_KM = 50
 RADIUS_MILES = 31                      # JobSpy's `distance` is in MILES (default 50 mi!)
 COUNTRY_INDEED = "France"
-JOBSPY_SITES = ["linkedin", "indeed"]  # HelloWork is not supported by JobSpy
+JOBSPY_SITES = [x.strip() for x in os.environ.get("JOBSPY_SITES", "indeed").split(",") if x.strip()]
+# LinkedIn answers 429 ("blocked") from GitHub servers. Add it only when running from a home IP:
+# JOBSPY_SITES=indeed,linkedin
 # Freshness: the workflow runs every day at 19:00 (Paris), so look back 24h.
 # Overlap is harmless: already-seen jobs are skipped before any AI call.
 HOURS_OLD = 24
 FT_DAYS = 1                            # France Travail accepts 1, 3, 7, 14 or 31 days
 RESULTS_WANTED = 15                    # per query; keep low to avoid LinkedIn 429s
 
-MAX_AI_CALLS_PER_RUN = 40              # protects the Gemini free-tier quota
-AI_PAUSE_SECONDS = 7                   # ~8 requests/min, safe under a 10 requests/min limit
+BATCH_SIZE = 5                         # jobs analysed per Gemini request (saves daily quota)
+MAX_AI_REQUESTS = 12                   # max Gemini requests per run (= up to 60 jobs)
+AI_PAUSE_SECONDS = 15                  # stays under a 5 requests/minute free limit
 MAX_STORED_JOBS = 400
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 
 SEEN_FILE = "seen_jobs.json"
 JOBS_FILE = "jobs.json"
@@ -144,7 +147,6 @@ def fetch_jobspy(query: str) -> list[dict]:
             results_wanted=RESULTS_WANTED,
             hours_old=HOURS_OLD,
             country_indeed=COUNTRY_INDEED,
-            linkedin_fetch_description=True,
         )
     except Exception as e:
         print(f"  JobSpy error for '{query}': {e}")
@@ -171,29 +173,33 @@ def fetch_jobspy(query: str) -> list[dict]:
     return jobs
 
 
-_ft_token = {"value": None}
+_ft = {"token": None, "failed": False}
+FT_TOKEN_URL = "https://entreprise.francetravail.fr/connexion/oauth2/access_token"
 
 
 def ft_token() -> str:
-    if not _ft_token["value"]:
+    if _ft["token"]:
+        return _ft["token"]
+    cid = os.environ["FT_CLIENT_ID"].strip()
+    secret = os.environ["FT_CLIENT_SECRET"].strip()
+    last = ""
+    for scope in ("api_offresdemploiv2 o2dsoffre", f"api_offresdemploiv2 o2dsoffre application_{cid}"):
         r = requests.post(
-            "https://entreprise.francetravail.fr/connexion/oauth2/access_token",
-            params={"realm": "/partenaire"},
-            data={
-                "grant_type": "client_credentials",
-                "client_id": os.environ["FT_CLIENT_ID"],
-                "client_secret": os.environ["FT_CLIENT_SECRET"],
-                "scope": "api_offresdemploiv2 o2dsoffre",
-            },
+            FT_TOKEN_URL, params={"realm": "/partenaire"},
+            data={"grant_type": "client_credentials", "client_id": cid,
+                  "client_secret": secret, "scope": scope},
             timeout=20,
         )
-        r.raise_for_status()
-        _ft_token["value"] = r.json()["access_token"]
-    return _ft_token["value"]
+        if r.ok:
+            _ft["token"] = r.json()["access_token"]
+            return _ft["token"]
+        last = f"HTTP {r.status_code}: {r.text[:300]}"
+    _ft["failed"] = True
+    raise RuntimeError(f"France Travail refused the credentials ({last})")
 
 
 def fetch_france_travail(query: str) -> list[dict]:
-    if not (os.environ.get("FT_CLIENT_ID") and os.environ.get("FT_CLIENT_SECRET")):
+    if _ft["failed"] or not (os.environ.get("FT_CLIENT_ID") and os.environ.get("FT_CLIENT_SECRET")):
         return []
     try:
         r = requests.get(
@@ -267,6 +273,8 @@ def fetch_local_sites() -> list[dict]:
 # ---------- Stage 2: keyword gate ----------
 def passes_quick_filter(job: dict, track: dict) -> bool:
     title = job["title"].lower()
+    if re.search(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", job["title"]):
+        return False
     if any(bad in title for bad in GLOBAL_EXCLUDE_TITLE + track.get("exclude_title", [])):
         return False
     must = track.get("must_have_any")
@@ -275,11 +283,68 @@ def passes_quick_filter(job: dict, track: dict) -> bool:
     return True
 
 
-# ---------- Stage 3: AI scoring ----------
-def analyze_job(client, job: dict, track: dict):
-    """Returns a dict, or None on a transient failure (job will be retried next run)."""
-    prompt = f"""
-Compare this job posting to the candidate profile. Return ONLY valid JSON with these keys:
+# ---------- Stage 3: AI scoring (several jobs per request) ----------
+class QuotaError(Exception):
+    pass
+
+
+def parse_json(text: str):
+    text = (text or "").strip()
+    text = re.sub(r"^```[a-z]*\s*|\s*```$", "", text)
+    try:
+        return json.loads(text)
+    except ValueError:
+        m = re.search(r"\[.*\]", text, re.S)
+        if m:
+            return json.loads(m.group(0))
+        raise
+
+
+def call_llm(client, prompt: str) -> str:
+    def is_quota(msg):
+        return "429" in msg or "RESOURCE_EXHAUSTED" in msg
+    try:
+        resp = client.models.generate_content(
+            model=GEMINI_MODEL, contents=prompt,
+            config=types.GenerateContentConfig(response_mime_type="application/json"),
+        )
+        return resp.text
+    except Exception as e:
+        if is_quota(str(e)):
+            raise QuotaError(str(e)[:200])
+        print(f"  generate_content failed ({str(e)[:150]}); trying the Interactions API...")
+        try:
+            return client.interactions.create(model=GEMINI_MODEL, input=prompt).output_text
+        except Exception as e2:
+            if is_quota(str(e2)):
+                raise QuotaError(str(e2)[:200])
+            raise
+
+
+def normalize(data: dict) -> dict:
+    flags = [{"type": str(f.get("type", "")), "note": str(f.get("note", ""))}
+             for f in data.get("flags", []) if isinstance(f, dict) and f.get("type")]
+    return {
+        "score": int(data.get("score", 0)),
+        "summary": str(data.get("summary", "")),
+        "fit_note": str(data.get("fit_note", "")),
+        "flags": flags,
+        "diploma_required": data.get("diploma_required"),
+        "experience_required": data.get("experience_required"),
+        "distance_km": data.get("distance_km"),
+    }
+
+
+def build_prompt(jobs: list, track: dict) -> str:
+    blocks = "\n\n".join(
+        f"### JOB {i}\nTitle: {j['title']}\nCompany: {j['company']}\nLocation: {j['location']}\n"
+        f"Contract: {j.get('contract') or 'not stated'}\nSalary: {j.get('salary') or 'not stated'}\n"
+        f"Description: {j['description'][:2500]}"
+        for i, j in enumerate(jobs))
+    return f"""
+Compare each job posting below to the candidate profile.
+Return ONLY a valid JSON array with exactly one object per job, each object having these keys:
+- "id": the job number given in its "### JOB n" header
 - "score": integer 1-10, FIT ONLY (skills, level, sector). Flags must NOT lower the score.
 - "summary": 2 sentences on what the role actually does.
 - "fit_note": 1 short sentence on why it fits or which skills are missing.
@@ -295,39 +360,37 @@ Track: {track['label']}. Guidance: {track['guidance']}
 CANDIDATE PROFILE:
 {MY_PROFILE}
 
-JOB POSTING:
-Title: {job['title']}
-Company: {job['company']}
-Location: {job['location']}
-Contract: {job.get('contract') or 'not stated'}
-Salary: {job.get('salary') or 'not stated'}
-Description: {job['description']}
+JOB POSTINGS:
+{blocks}
 """
-    for attempt in range(2):
+
+
+def analyze_batch(client, jobs: list, track: dict) -> dict:
+    """Returns {index: result}. Jobs missing from the answer are simply absent (retried next run)."""
+    data = parse_json(call_llm(client, build_prompt(jobs, track)))
+    if isinstance(data, dict):
+        data = [data]
+    out = {}
+    for item in data:
         try:
-            resp = client.models.generate_content(
-                model=GEMINI_MODEL, contents=prompt,
-                config=types.GenerateContentConfig(response_mime_type="application/json",
-                                                   temperature=0.2),
-            )
-            data = json.loads(resp.text)
-            if isinstance(data, list) and data:
-                data = data[0]
-            flags = [{"type": str(f.get("type", "")), "note": str(f.get("note", ""))}
-                     for f in data.get("flags", []) if isinstance(f, dict) and f.get("type")]
-            return {
-                "score": int(data.get("score", 0)),
-                "summary": str(data.get("summary", "")),
-                "fit_note": str(data.get("fit_note", "")),
-                "flags": flags,
-                "diploma_required": data.get("diploma_required"),
-                "experience_required": data.get("experience_required"),
-                "distance_km": data.get("distance_km"),
-            }
-        except Exception as e:
-            print(f"  AI error (attempt {attempt + 1}): {e}")
-            time.sleep(10)
-    return None
+            idx = int(item.get("id"))
+            if 0 <= idx < len(jobs):
+                out[idx] = normalize(item)
+        except (TypeError, ValueError, AttributeError):
+            continue
+    return out
+
+
+def make_batches(candidates: list) -> list:
+    """Groups jobs by track, then interleaves tracks so each one gets analysed every day."""
+    by_track = {}
+    for j in candidates:
+        by_track.setdefault(j["track"], []).append(j)
+    lists = [[v[i:i + BATCH_SIZE] for i in range(0, len(v), BATCH_SIZE)] for v in by_track.values()]
+    out = []
+    for i in range(max(map(len, lists), default=0)):
+        out += [l[i] for l in lists if i < len(l)]
+    return out
 
 
 def main():
@@ -347,13 +410,17 @@ def main():
     for track in TRACKS:
         print(f"== Track: {track['label']}")
         for q in track["queries"]:
-            print(f"  Query: {q}")
-            for job in fetch_jobspy(q) + fetch_france_travail(q):
+            found = fetch_jobspy(q) + fetch_france_travail(q)
+            print(f"  Query: {q} -> {len(found)} results")
+            for job in found:
                 add(job, track["name"])
             time.sleep(3)
     for job in fetch_local_sites():
         add(job, job["track"])
-    print(f"{len(collected)} new unique jobs collected.")
+    by_source = {}
+    for j in collected:
+        by_source[j["source"]] = by_source.get(j["source"], 0) + 1
+    print(f"{len(collected)} new unique jobs collected. By source: {by_source}")
 
     # 2. Keyword gate (rejected jobs are marked as seen immediately)
     track_by_name = {t["name"]: t for t in TRACKS}
@@ -365,30 +432,42 @@ def main():
             seen.update([job["url"], dedupe_key(job)])
     print(f"{len(candidates)} passed the keyword gate.")
 
-    # 3. AI scoring. Jobs are marked as seen ONLY after a successful analysis.
+    # 3. AI scoring in batches. Jobs are marked as seen ONLY after a successful analysis.
     new_matches, failures = [], 0
-    if candidates:
+    batches = make_batches(candidates)
+    if batches:
         client = genai.Client()
         today = datetime.now().strftime("%Y-%m-%d")
-        for i, job in enumerate(candidates[:MAX_AI_CALLS_PER_RUN], 1):
-            track = track_by_name[job["track"]]
-            print(f"AI [{i}/{min(len(candidates), MAX_AI_CALLS_PER_RUN)}] {job['title']} @ {job['company']}")
-            result = analyze_job(client, job, track)
-            if result is None:
+        for n, batch in enumerate(batches[:MAX_AI_REQUESTS], 1):
+            track = track_by_name[batch[0]["track"]]
+            print(f"AI request [{n}/{min(len(batches), MAX_AI_REQUESTS)}] {track['label']}: {len(batch)} jobs")
+            try:
+                results = analyze_batch(client, batch, track)
+            except QuotaError as e:
+                print(f"  Gemini quota reached ({e}). Remaining jobs will be retried next run.")
+                break
+            except Exception as e:
+                print(f"  AI error: {e}")
                 failures += 1
                 if failures >= 3:
                     print("Too many AI failures; stopping. Remaining jobs retry next run.")
                     break
+                time.sleep(AI_PAUSE_SECONDS)
                 continue
-            seen.update([job["url"], dedupe_key(job)])
-            if result["score"] >= track["min_score"]:
-                new_matches.append({
-                    "title": job["title"], "company": job["company"], "location": job["location"],
-                    "source": job["source"], "url": job["url"], "date": today,
-                    "track": job["track"], "track_label": track["label"],
-                    "contract": job.get("contract", ""), "salary": job.get("salary", ""),
-                    **result,
-                })
+            for i, job in enumerate(batch):
+                result = results.get(i)
+                if result is None:
+                    continue
+                seen.update([job["url"], dedupe_key(job)])
+                print(f"    {result['score']}/10  {job['title']} @ {job['company']}")
+                if result["score"] >= track["min_score"]:
+                    new_matches.append({
+                        "title": job["title"], "company": job["company"], "location": job["location"],
+                        "source": job["source"], "url": job["url"], "date": today,
+                        "track": job["track"], "track_label": track["label"],
+                        "contract": job.get("contract", ""), "salary": job.get("salary", ""),
+                        **result,
+                    })
             time.sleep(AI_PAUSE_SECONDS)
 
     save_json(SEEN_FILE, sorted(seen))
