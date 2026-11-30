@@ -1,1 +1,158 @@
-[]
+[
+  {
+    "title": "Directeur/trice de camping",
+    "company": "ECG",
+    "location": "Carry-le-Rouet, B8, France",
+    "source": "indeed",
+    "url": "https://fr.indeed.com/viewjob?jk=28d69600e41e67f7",
+    "date": "2026-11-29",
+    "track": "site_management",
+    "track_label": "Site management",
+    "contract": "fulltime",
+    "salary": "",
+    "score": 8,
+    "summary": "Le directeur pilote l'ensemble de l'établissement de plein air, couvrant l'exploitation opérationnelle, le management des équipes et la gestion budgétaire. Il veille également au respect des normes de qualité et d'hygiène ainsi qu'à la satisfaction des vacanciers.",
+    "fit_note": "Excellente adéquation avec son parcours en gestion de site, accueil haut de gamme et animation d'espaces, bien qu'elle n'ait pas d'expérience spécifique en hôtellerie de plein air.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      },
+      {
+        "type": "distance",
+        "note": "Workplace in Carry-le-Rouet is roughly 29 km from Marseille"
+      }
+    ],
+    "diploma_required": "Formation touristique (type RET)",
+    "experience_required": "Au moins 2 ans en HPA ou secteur touristique",
+    "distance_km": 29
+  },
+  {
+    "title": "Hotel Manager / Directeur Général (H/F) Le Moulin 4 — Lourmarin",
+    "company": "VENDOM TALENTS",
+    "location": "Cadenet, B8, France",
+    "source": "indeed",
+    "url": "https://fr.indeed.com/viewjob?jk=fd2275a8c5ade770",
+    "date": "2026-11-29",
+    "track": "site_management",
+    "track_label": "Site management",
+    "contract": "contract",
+    "salary": "",
+    "score": 7,
+    "summary": "Le directeur d'hôtel dirige un établissement hôtelier 4 étoiles de charme en incarnant les standards d'hospitalité de la marque et en manageant les chefs de service. Il supervise la maintenance du bâtiment, la stratégie commerciale et tarifaire ainsi que les relations avec les partenaires locaux.",
+    "fit_note": "Ses compétences en hospitalité haut de gamme, expérience client et gestion technique de site sont très adaptées, même si le poste exige généralement une solide expérience hôtelière.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      },
+      {
+        "type": "contract",
+        "note": "Contract position, not a permanent CDI"
+      },
+      {
+        "type": "distance",
+        "note": "Workplace in Cadenet/Lourmarin is roughly 65 km from Marseille"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 65
+  },
+  {
+    "title": "Responsable de secteur (F/H)",
+    "company": "Transdev",
+    "location": "Aix-en-Provence, B8, France",
+    "source": "indeed",
+    "url": "https://fr.indeed.com/viewjob?jk=949c55baaaaa9fb9",
+    "date": "2026-11-29",
+    "track": "agri_bridge",
+    "track_label": "Agri / agritourism (bridge)",
+    "contract": "fulltime",
+    "salary": "",
+    "score": 7,
+    "summary": "Ce poste supervise l'exploitation opérationnelle des transports de substitution et pilote la relation avec les transporteurs partenaires et le client principal. Il est également chargé du suivi des indicateurs de performance, des contrôles qualité et de la formalisation des processus.",
+    "fit_note": "Ses solides compétences en supervision de prestataires, pilotage budgétaire, reporting et satisfaction client sont directement transférables à ce rôle d'exploitation.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salaire non précisé"
+      },
+      {
+        "type": "distance",
+        "note": "Poste situé à Aix-en-Provence, à environ 33 km de Marseille"
+      },
+      {
+        "type": "schedule",
+        "note": "Participation à un dispositif d'astreinte exploitation"
+      }
+    ],
+    "diploma_required": "Bac +2 à Bac +5 en transport, exploitation, logistique, management opérationnel ou analyse de données",
+    "experience_required": "Première expérience souhaitée",
+    "distance_km": 33
+  },
+  {
+    "title": "Responsable de production cuisine F/H",
+    "company": "Association PHAR83",
+    "location": "La Seyne-sur-Mer, B8, France",
+    "source": "indeed",
+    "url": "https://fr.indeed.com/viewjob?jk=f91ff953f89eef3d",
+    "date": "2026-11-29",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "fulltime",
+    "salary": "2229.0-3083.0 EUR/monthly",
+    "score": 6,
+    "summary": "Supervise central kitchen production and logistics within an ESAT while managing stock and food safety standards. Accompanies and trains workers with disabilities, tailoring work tasks to their capabilities.",
+    "fit_note": "Directly matches the candidate's ETI work-integration qualification and operations background, though focused on catering rather than agriculture.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Starting salary is 2,229 EUR gross per month, below the 2,500 EUR threshold"
+      },
+      {
+        "type": "distance",
+        "note": "La Seyne-sur-Mer is approximately 60 km from central Marseille"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 60
+  },
+  {
+    "title": "Ouvrier agricole (H/F)",
+    "company": "Sport Méditerranée Environnement",
+    "location": "Ollioules, B8, France",
+    "source": "indeed",
+    "url": "https://fr.indeed.com/viewjob?jk=f6e3d12c1a9062cd",
+    "date": "2026-11-29",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "fulltime",
+    "salary": "2155.0-2155.0 EUR/monthly",
+    "score": 6,
+    "summary": "Care for nursery plants through watering, pruning, potting, and handling daily preparation and delivery of customer orders. Assist with direct customer reception, advice, and plant sales on site.",
+    "fit_note": "Accepts motivated beginners and aligns with the horticulture reconversion target, though it is a purely manual entry-level role.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary of 2,155 EUR gross per month is below the 2,500 EUR threshold"
+      },
+      {
+        "type": "distance",
+        "note": "Ollioules is approximately 60 km from central Marseille"
+      },
+      {
+        "type": "schedule",
+        "note": "Mandatory Saturday work required"
+      },
+      {
+        "type": "physical_outdoor",
+        "note": "Physical role working outdoors and in greenhouses with lifting and plant handling"
+      }
+    ],
+    "diploma_required": "BEP minimum",
+    "experience_required": "Débutant accepté",
+    "distance_km": 60
+  }
+]
