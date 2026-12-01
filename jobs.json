@@ -1,5 +1,137 @@
 [
   {
+    "title": "Assistant-e d'animation et d'accompagnement en entrepreneuriat - CISAM+ F/H",
+    "company": "Université Aix-Marseille",
+    "location": "Marseille, Provence-Alpes-Côte d'Azur, France",
+    "source": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4495034681",
+    "date": "2026-12-01",
+    "track": "customer_events",
+    "track_label": "Customer success & events",
+    "contract": "",
+    "salary": "",
+    "score": 8,
+    "summary": "This position organizes animation and support activities for university innovation and entrepreneurship programs. It involves planning events, conducting workshops, coordinating logistics, and supporting young researchers with project competitions.",
+    "fit_note": "Excellent fit for the candidate's skills in event coordination, community animation, logistics, and partner management.",
+    "flags": [
+      {
+        "type": "contract",
+        "note": "Contract type is not specified."
+      },
+      {
+        "type": "salary",
+        "note": "Salary is not stated."
+      }
+    ],
+    "diploma_required": "Bac+3 minimum",
+    "experience_required": "Experience in project animation and coordination preferred",
+    "distance_km": 3
+  },
+  {
+    "title": "Assistant·e d’animation et d’accompagnement en entrepreneuriat – CISAM+ F/H",
+    "company": "Aix-Marseille University",
+    "location": "Marseille, Provence-Alpes-Côte d'Azur, France",
+    "source": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4493450176",
+    "date": "2026-12-01",
+    "track": "customer_events",
+    "track_label": "Customer success & events",
+    "contract": "",
+    "salary": "",
+    "score": 8,
+    "summary": "This role leads event planning and entrepreneurial support within the university's innovation ecosystem. Tasks include facilitating workshops, managing event logistics, engaging PhD candidates, and maintaining tracking indicators.",
+    "fit_note": "Strong fit leveraging candidate's background in event planning, logistics, host reception, and community engagement.",
+    "flags": [
+      {
+        "type": "contract",
+        "note": "Contract type is not specified."
+      },
+      {
+        "type": "salary",
+        "note": "Salary is not stated."
+      }
+    ],
+    "diploma_required": "Bac+3 minimum",
+    "experience_required": "Experience in project animation and coordination preferred",
+    "distance_km": 3
+  },
+  {
+    "title": "Responsable de la Mission Communication, Protocole et Évènementiel - Mairie des 13e et 14e arrondissements (H/F)",
+    "company": "Ville de Marseille",
+    "location": "Marseille, B8, France",
+    "source": "indeed",
+    "url": "https://fr.indeed.com/viewjob?jk=3423fb3ffccb2dc1",
+    "date": "2026-12-01",
+    "track": "customer_events",
+    "track_label": "Customer success & events",
+    "contract": "",
+    "salary": "",
+    "score": 8,
+    "summary": "This position leads the communication, protocol, and events mission for the 13th and 14th arrondissement municipal office. Responsibilities include defining internal/external communication strategies, managing mayoral protocol, and coordinating local public events.",
+    "fit_note": "Her degree in communication combined with extensive event programming and site leadership makes this a strong fit.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary is not stated."
+      }
+    ],
+    "diploma_required": "Bac +3 à Bac +5",
+    "experience_required": null,
+    "distance_km": 6.0
+  },
+  {
+    "title": "Responsable de la Mission Communication Protocole et Évènementiel - Mairie des 13E et 14E... H/F",
+    "company": "Not disclosed",
+    "location": "Marseille - 13",
+    "source": "hellowork",
+    "url": "https://www.hellowork.com/fr-fr/emplois/86037363.html",
+    "date": "2026-12-01",
+    "track": "customer_events",
+    "track_label": "Customer success & events",
+    "contract": "Fonctionnaire",
+    "salary": "",
+    "score": 8,
+    "summary": "This role heads the communication, protocol, and public events department for the Mairie of Marseille's 13th and 14th districts. The manager oversees public communication campaigns, protocol ceremonies for local officials, and municipal event logistics.",
+    "fit_note": "Her background in communication and community event programming aligns very well with this municipal management role.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary is not stated."
+      }
+    ],
+    "diploma_required": "Bac +3 à Bac +5",
+    "experience_required": "3 years minimum",
+    "distance_km": 6.0
+  },
+  {
+    "title": "Responsable d'agence de travail temporaire d'insertion - H/F",
+    "company": "ID'EES INTERIM",
+    "location": "Salon-de-Provence, Provence-Alpes-Côte d'Azur, France",
+    "source": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4493821448",
+    "date": "2026-12-01",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "",
+    "salary": "",
+    "score": 7,
+    "summary": "The role involves managing a work-integration temporary employment agency by driving business development and local partnerships. It combines operational P&L management with socio-professional coaching for jobseekers.",
+    "fit_note": "Directly matches the candidate's Encadrant Technique d'Insertion certification and site management expertise.",
+    "flags": [
+      {
+        "type": "contract",
+        "note": "Contract type not stated"
+      },
+      {
+        "type": "distance",
+        "note": "Salon-de-Provence is approximately 50 km from central Marseille"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 50
+  },
+  {
     "title": "Moniteur d'Atelier Espaces Verts - Pépinière - Esat H/F",
     "company": "Not disclosed",
     "location": "83 - Saint-Maximin-la-Sainte-Baume",
@@ -70,6 +202,38 @@
     "diploma_required": null,
     "experience_required": null,
     "distance_km": 38
+  },
+  {
+    "title": "ASSISTANT ENCADRANT TECHNIQUE (H/F)",
+    "company": "Not disclosed",
+    "location": "13 - AIX EN PROVENCE",
+    "source": "france_travail",
+    "url": "https://candidat.francetravail.fr/offres/recherche/detail/216ZTMY",
+    "date": "2026-12-01",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "CDD\n - Temps plein",
+    "salary": "",
+    "score": 6,
+    "summary": "This position supports technical supervisors in guiding and training workers undergoing socio-professional integration. It involves participating in daily operational work supervision and mentoring team members.",
+    "fit_note": "Fits her Encadrant Technique d'Insertion qualification well, though it is a temporary assistant role.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      },
+      {
+        "type": "contract",
+        "note": "Fixed-term CDD contract"
+      },
+      {
+        "type": "distance",
+        "note": "Aix-en-Provence is approximately 30 km from central Marseille"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 30
   },
   {
     "title": "CDD - Pépinière Gestionnaire Locatif H/F",
