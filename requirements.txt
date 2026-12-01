@@ -1,0 +1,5 @@
+python-jobspy
+requests
+beautifulsoup4
+pandas
+google-genai

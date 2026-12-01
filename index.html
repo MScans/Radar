@@ -36,7 +36,7 @@
     <input id="searchInput" type="text" placeholder="Filter title, company, or summary..." />
     <label>Min score:
       <select id="minScore">
-        <option value="0">All</option><option value="5">5+</option><option value="6" selected>6+</option>
+        <option value="0">All</option><option value="5" selected>5+</option><option value="6">6+</option>
         <option value="7">7+</option><option value="8">8+</option><option value="9">9+</option>
       </select>
     </label>
@@ -126,7 +126,12 @@
         return true;
       });
 
-      if (!filtered.length) { container.innerHTML = "<p>No jobs match the current filters.</p>"; return; }
+      if (!filtered.length) {
+        container.innerHTML = jobs.length
+          ? `<p>No job matches the current filters (${jobs.length} jobs in jobs.json). Try Min score: All, All tracks, Any flags.</p>`
+          : "<p>jobs.json is empty: no job has been saved yet.</p>";
+        return;
+      }
 
       container.innerHTML = filtered.map(job => {
         const st = getStatus(job);

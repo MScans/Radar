@@ -1,5 +1,133 @@
 [
   {
+    "title": "Moniteur d'Atelier Espaces Verts - Pépinière - Esat H/F",
+    "company": "Not disclosed",
+    "location": "83 - Saint-Maximin-la-Sainte-Baume",
+    "source": "france_travail",
+    "url": "https://candidat.francetravail.fr/offres/recherche/detail/9243783",
+    "date": "2026-12-01",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "Intérim\n - Non renseigné",
+    "salary": "",
+    "score": 7,
+    "summary": "This role supervises adults with disabilities in green spaces and plant nursery activities within an ESAT. The instructor oversees daily horticultural work, ensures workplace safety, and supports the socio-professional integration of workers.",
+    "fit_note": "Her Encadrant Technique d'Insertion certification matches ESAT supervision, though she lacks technical nursery and green spaces skills.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      },
+      {
+        "type": "contract",
+        "note": "Interim contract"
+      },
+      {
+        "type": "distance",
+        "note": "Saint-Maximin-la-Sainte-Baume is approximately 53 km from Marseille"
+      },
+      {
+        "type": "physical_outdoor",
+        "note": "Outdoor nursery and landscaping manual work"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 53
+  },
+  {
+    "title": "Responsable Régie agricole municipale (H/F)",
+    "company": "Not disclosed",
+    "location": "13 - CHATEAUNEUF LE ROUGE",
+    "source": "france_travail",
+    "url": "https://candidat.francetravail.fr/offres/recherche/detail/215MCLV",
+    "date": "2026-12-01",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "CDD\n - Temps plein",
+    "salary": "",
+    "score": 7,
+    "summary": "This role directs the municipal agricultural board responsible for local farming production and supplying collective catering. The manager coordinates farm planning, manages team and municipal resources, and oversees agricultural operations.",
+    "fit_note": "Her operational site management and public-facing project experience translate well to running a municipal farm, though technical farming skills are unproven.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      },
+      {
+        "type": "contract",
+        "note": "CDD contract"
+      },
+      {
+        "type": "distance",
+        "note": "Châteauneuf-le-Rouge is approximately 38 km from Marseille"
+      },
+      {
+        "type": "physical_outdoor",
+        "note": "Field-based agricultural and municipal farm site management"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 38
+  },
+  {
+    "title": "CDD - Pépinière Gestionnaire Locatif H/F",
+    "company": "Not disclosed",
+    "location": "13 - Aix-en-Provence",
+    "source": "france_travail",
+    "url": "https://candidat.francetravail.fr/offres/recherche/detail/9333021",
+    "date": "2026-12-01",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "CDD - Pépinière Gestionnaire Locatif H/F",
+    "salary": "",
+    "score": 6,
+    "summary": "This role involves property rental management within a nursery or business incubator setting. The manager handles lease administration, tenant relations, and operational coordination of commercial spaces.",
+    "fit_note": "Her 7 years of tertiary real estate and site operations align well, though 'pépinière' here refers to a business incubator rather than agriculture.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      },
+      {
+        "type": "contract",
+        "note": "CDD contract"
+      },
+      {
+        "type": "distance",
+        "note": "Aix-en-Provence is approximately 32 km from Marseille"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 32
+  },
+  {
+    "title": "Pépinière Gestionnaire Clientèle Copropriété F/H",
+    "company": "Not disclosed",
+    "location": "13 - Marseille 1er Arrondissement",
+    "source": "france_travail",
+    "url": "https://candidat.francetravail.fr/offres/recherche/detail/9227003",
+    "date": "2026-12-01",
+    "track": "agri_reconversion",
+    "track_label": "Agri reconversion",
+    "contract": "CDI\n - Non renseigné",
+    "salary": "",
+    "score": 6,
+    "summary": "This role focuses on co-ownership customer relationship and property portfolio management. The manager acts as the primary contact for property owners, managing daily requests and co-ownership operations.",
+    "fit_note": "Fits her background in real estate operations and client experience, but it is standard co-ownership property management rather than agriculture.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 1
+  },
+  {
     "title": "Directeur/trice de camping",
     "company": "ECG",
     "location": "Carry-le-Rouet, B8, France",

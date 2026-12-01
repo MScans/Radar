@@ -1,0 +1,117 @@
+=== Radar run 2026-11-29 22:41 | window 168 h | sources: indeed, linkedin, hellowork, francetravail ===
+git pull: ok
+== Track: Site management
+  directeur de site: {'indeed+linkedin': 20, 'hellowork': 20, 'francetravail': 32, 'adzuna': 0}
+  responsable de site: {'indeed+linkedin': 11, 'hellowork': 15, 'francetravail': 33, 'adzuna': 0}
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_facility_manager.html (the layout may have changed).
+  facility manager: {'indeed+linkedin': 12, 'hellowork': 0, 'francetravail': 3, 'adzuna': 0}
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_hospitality_manager.html (the layout may have changed).
+  hospitality manager: {'indeed+linkedin': 11, 'hellowork': 0, 'francetravail': 0, 'adzuna': 0}
+  responsable exploitation: {'indeed+linkedin': 11, 'hellowork': 18, 'francetravail': 34, 'adzuna': 0}
+== Track: Customer success & events
+  customer success manager: {'indeed+linkedin': 14, 'hellowork': 2, 'francetravail': 1, 'adzuna': 0}
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_event_manager.html (the layout may have changed).
+  event manager: {'indeed+linkedin': 12, 'hellowork': 2, 'francetravail': 0, 'adzuna': 0}
+  responsable événementiel: {'indeed+linkedin': 13, 'hellowork': 3, 'francetravail': 7, 'adzuna': 0}
+  responsable relation client: {'indeed+linkedin': 10, 'hellowork': 4, 'francetravail': 7, 'adzuna': 0}
+== Track: Agri / agritourism (bridge)
+  responsable de domaine: {'indeed+linkedin': 20, 'hellowork': 10, 'francetravail': 20, 'adzuna': 0}
+    HelloWork: 0 jobs parsed. Page saved to debug\hellowork_responsable_oenotourisme.html (the page layout may have changed).
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_responsable_oenotourisme.html (the layout may have changed).
+  responsable oenotourisme: {'indeed+linkedin': 10, 'hellowork': 0, 'francetravail': 0, 'adzuna': 0}
+    HelloWork: 0 jobs parsed. Page saved to debug\hellowork_agritourisme.html (the page layout may have changed).
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_agritourisme.html (the layout may have changed).
+  agritourisme: {'indeed+linkedin': 0, 'hellowork': 0, 'francetravail': 0, 'adzuna': 0}
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_responsable_exploitation_agricole.html (the layout may have changed).
+  responsable exploitation agricole: {'indeed+linkedin': 10, 'hellowork': 0, 'francetravail': 1, 'adzuna': 0}
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_ferme_pédagogique.html (the layout may have changed).
+  ferme pédagogique: {'indeed+linkedin': 0, 'hellowork': 0, 'francetravail': 0, 'adzuna': 0}
+== Track: Agri reconversion
+    HelloWork: 0 jobs parsed. Page saved to debug\hellowork_horticulture.html (the page layout may have changed).
+  horticulture: {'indeed+linkedin': 12, 'hellowork': 0, 'francetravail': 13, 'adzuna': 0}
+  maraîcher: {'indeed+linkedin': 0, 'hellowork': 1, 'francetravail': 16, 'adzuna': 0}
+    HelloWork: 0 jobs parsed. Page saved to debug\hellowork_fleurs_coupées.html (the page layout may have changed).
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_fleurs_coupées.html (the layout may have changed).
+  fleurs coupées: {'indeed+linkedin': 10, 'hellowork': 0, 'francetravail': 0, 'adzuna': 0}
+    HelloWork: 0 jobs parsed. Page saved to debug\hellowork_production_champignons.html (the page layout may have changed).
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_production_champignons.html (the layout may have changed).
+  production champignons: {'indeed+linkedin': 0, 'hellowork': 0, 'francetravail': 0, 'adzuna': 0}
+  encadrant technique d'insertion: {'indeed+linkedin': 10, 'hellowork': 3, 'francetravail': 0, 'adzuna': 0}
+    HelloWork: 0 jobs parsed. Page saved to debug\hellowork_vente_directe_producteur.html (the page layout may have changed).
+    France Travail: 0 jobs parsed. Page saved to debug\francetravail_vente_directe_producteur.html (the layout may have changed).
+  vente directe producteur: {'indeed+linkedin': 12, 'hellowork': 0, 'francetravail': 0, 'adzuna': 0}
+327 new unique jobs. By source: {'indeed': 40, 'linkedin': 113, 'hellowork': 62, 'france_travail': 112}
+309 passed the keyword gate.
+AI request [1/12] Site management: 5 jobs
+    Gemini is busy (503), retrying in 20 s...
+    generate_content failed (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ); trying the Interactions API...
+    6/10  Responsable de Centre de Valorisation @ Fert recyclage
+    8/10  Directeur/trice de camping @ ECG
+    4/10  Directrice / Directeur de magasin @ Armand Thiery
+    7/10  Hotel Manager / Directeur Général (H/F) Le Moulin 4 — Lourmarin @ VENDOM TALENTS
+    4/10  Directeur de magasin (F/H) @ Carrefour
+AI request [2/12] Customer success & events: 5 jobs
+    Gemini is busy (503), retrying in 20 s...
+    generate_content failed (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ); trying the Interactions API...
+    4/10  Manager Commerce - CDI H/F @ Boulanger
+    5/10  Manager Service Client - CDI H/F @ Boulanger
+    1/10  Aircraft Technical Services Product Manager F/H @ Airbus
+    2/10  Customer Development Manager / Responsable Technico-Commercial Sud Ouest @ Caldic
+    1/10  Responsable Business Development BioPharma Life Sciences @ Exyte
+AI request [3/12] Agri / agritourism (bridge): 5 jobs
+    Gemini is busy (503), retrying in 20 s...
+    generate_content failed (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ); trying the Interactions API...
+    5/10  SPA Manager / Responsable de Spa H/F @ Ile des Embiez
+    4/10  Assistant(e) Technique de Manifestations (H/F) - Mairie des 2e et 3e arrondissements @ Ville de Marseille
+    1/10  Agent de restauration H/F @ Habitat Humanisme Soin- Résidence Autonomie Les Pins
+    3/10  Gestionnaire de scolarité F/H @ Aix-Marseille Université
+    7/10  Responsable de secteur (F/H) @ Transdev
+AI request [4/12] Agri reconversion: 5 jobs
+    6/10  Responsable de production cuisine F/H @ Association PHAR83
+    6/10  Ouvrier agricole (H/F) @ Sport Méditerranée Environnement
+    1/10  Carotteur scieur H/F @ FAYAT BATIMENT
+    3/10  Ouvrier viticole tractoriste/gardien polyvalent F/H @ MAGUISE
+    1/10  évaluation de la qualité nutritionnelle des pommes cultivées sans pesticides et de leurs effets sur la santé @ INRAE
+AI request [5/12] Site management: 5 jobs
+    2/10  Directeur Commercial Grands Comptes Zone Sud H/F @ DESCOURS & CABAUD
+    2/10  Responsable efficacité Commerciale externe h/f @ Saint-Gobain
+    2/10  Responsable Ressources Humaines F/H @ Onet
+    6/10  Customer Service Manager H/F @ Newrest
+    5/10  CDI - Responsable de Communication de site (H/F) @ Naval Group
+AI request [6/12] Customer success & events: 5 jobs
+    Gemini is busy (503), retrying in 20 s...
+    generate_content failed (503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand ); trying the Interactions API...
+    3/10  Chef(fe) de projets RUN confirmé(e) (H/F/X) @ Cityway
+    6/10  Responsable de Secteur (H/F) @ Vitalliance
+    5/10  Account Manager - F/H @ MONEXT
+    2/10  Senior Manager Business Development - Life Science & Pharma @ Exyte
+    2/10  Technico Commercial / Customer Development Manager Nord France @ Caldic
+AI request [7/12] Agri / agritourism (bridge): 5 jobs
+    3/10  Responsable commercial Sud-Est (H/F) @ Demant Aides Auditives
+    2/10  Chef de Secteur Génie Civil et industriel - H/F @ L'Usine Nouvelle
+    3/10  CHARGE D'AFFAIRES H/F - VITROLLES @ PROMAN France
+    2/10  Responsable de Secteur Commercial H/F @ Groupama Méditerranée
+    2/10  Chef de Secteur Génie Civil et industriel - H/F @ DEMATHIEU BARD
+AI request [8/12] Agri reconversion: 5 jobs
+    2/10  Agent multiservices @ La Petite Crèche réseau les Chérubins
+    4/10  Jardinier (H/F) @ Airelles
+    3/10  OUVRIER PAYSAGISTE / ESPACES VERTS (H/F) @ NATUR'ALIZEE
+    1/10  Technicien réseau hydrocurage H/F - Assainissement @ SUEZ
+    4/10  Paysagiste @ MG CONCEPT JARDINS
+AI request [9/12] Site management: 5 jobs
+    Gemini is busy (503), retrying in 20 s...
+    3/10  Directeur d'établissement F/H @ Eiffage Énergie Systèmes
+    2/10  Directeur de centre de travaux CVC H/F @ FAUCHÉ
+    1/10  Tous Entrepreneurs - @ Ortec Group
+    2/10  Directeur d'Usine - Fabrication Optique Spatial F/H @ Bertin Technologies
+    4/10  Directeur d'agence/Directrice d'agence @ Veolia | France
+AI request [10/12] Customer success & events: 5 jobs
+    2/10  Responsable d'affaires industrie H/F @ FAUCHÉ
+    2/10  Global Account Manager, Automotive @ NVIDIA
+    4/10  Chargé de Clientèle IT - IT Account Manager - Profil Expatrié H/F @ Kincy
+    1/10  Product Owner Krypton H/F @ Thales
+    5/10  Customer Success Manager (H/F) @ Not disclosed
+AI request [11/12] Agri / agritourism (bridge): 5 jobs
+  Gemini quota reached (429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g). The remaining jobs will be retried next run.
+Added 5 matches to jobs.json.
+git push: done, the dashboard will refresh in a minute or two.

@@ -1,0 +1,6 @@
+.env
+profile.txt
+last_run.log
+debug/
+.venv/
+__pycache__/
