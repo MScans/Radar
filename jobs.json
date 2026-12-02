@@ -1,5 +1,85 @@
 [
   {
+    "title": "Directeur(rice) d'hôtel F/H",
+    "company": "Fontenille Collection",
+    "location": "Aix-en-Provence, Provence-Alpes-Côte d'Azur, France",
+    "source": "linkedin",
+    "url": "https://www.linkedin.com/jobs/view/4495822766",
+    "date": "2026-12-02",
+    "track": "site_management",
+    "track_label": "Site management",
+    "contract": "",
+    "salary": "",
+    "score": 8,
+    "summary": "Manages the pre-opening and daily operational launch of a new luxury boutique hotel, spa, and event space. Leads staff recruitment, guest relations, operational budgeting, and commercial development.",
+    "fit_note": "Strong match with candidate's experience in tertiary site management, hospitality, premium customer experience, and budgeting.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary is not stated."
+      },
+      {
+        "type": "distance",
+        "note": "Workplace in Aix-en-Provence is over 25 km from central Marseille."
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": "Confirmed experience in hospitality and team management",
+    "distance_km": 32
+  },
+  {
+    "title": "Responsable des Services Généraux et de Transformation de Site H/F",
+    "company": "Not disclosed",
+    "location": "83 - Garde",
+    "source": "france_travail",
+    "url": "https://candidat.francetravail.fr/offres/recherche/detail/9350067",
+    "date": "2026-12-02",
+    "track": "site_management",
+    "track_label": "Site management",
+    "contract": "CDI\n - Non renseigné",
+    "salary": "",
+    "score": 8,
+    "summary": "The job encompasses managing site general services, facility transformations, and operational logistics. Responsibilities include vendor supervision, budget oversight, building maintenance, and space management.",
+    "fit_note": "Strong match for the candidate's experience in general services and site operations, though the location is in La Garde.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      },
+      {
+        "type": "distance",
+        "note": "La Garde is approximately 68 km from central Marseille"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 68
+  },
+  {
+    "title": "Adjoint Responsable de Site Airbus Marignane H/F",
+    "company": "Not disclosed",
+    "location": "13 - Marignane",
+    "source": "france_travail",
+    "url": "https://candidat.francetravail.fr/offres/recherche/detail/9333174",
+    "date": "2026-12-02",
+    "track": "site_management",
+    "track_label": "Site management",
+    "contract": "CDI\n - Non renseigné",
+    "salary": "",
+    "score": 7,
+    "summary": "This position assists in managing site operations, service providers, and facility services for Airbus facilities in Marignane. The deputy site manager ensures smooth daily operations, provider coordination, and client satisfaction.",
+    "fit_note": "Strong fit for site management and provider coordination skills, though adapted to a large industrial/aeronautics campus.",
+    "flags": [
+      {
+        "type": "salary",
+        "note": "Salary not stated"
+      }
+    ],
+    "diploma_required": null,
+    "experience_required": null,
+    "distance_km": 25.0
+  },
+  {
     "title": "Assistant-e d'animation et d'accompagnement en entrepreneuriat - CISAM+ F/H",
     "company": "Université Aix-Marseille",
     "location": "Marseille, Provence-Alpes-Côte d'Azur, France",
