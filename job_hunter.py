@@ -66,7 +66,8 @@ FRANCETRAVAIL_PLACE = "13201"           # INSEE code used in your France Travail
 BATCH_SIZE = 8                          # jobs analysed per Gemini request
 MAX_AI_REQUESTS = 12                    # max Gemini requests per run (= up to 60 jobs)
 AI_PAUSE_SECONDS = 15                   # stays under a 5 requests/minute free limit
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
+GEMINI_MODELS = [m.strip() for m in ((os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash") + ","
+                 + (os.environ.get("GEMINI_FALLBACKS") or "gemini-3.6-flash")).split(",") if m.strip()]
 MAX_STORED_JOBS = 400
 SEEN_FILE, JOBS_FILE = "seen_jobs.json", "jobs.json"
 
@@ -136,7 +137,7 @@ TITLE_RULES = {
                 "jardin", "pepini", "paysag", "culture", "fruit", "legume", "insertion", "encadrant",
                 "vente directe", "serre", "ouvrier", "agent", "saisonnier", "polyvalent", "production",
                 "arbori", "plant"],
-        "none": COMMON_NONE + ["commercial"]},
+        "none": COMMON_NONE + ["commercial", "locatif", "copropriete", "immobilier", "bricolage", "franchis"]},
 }
 
 
@@ -466,29 +467,39 @@ def parse_json(text: str):
 
 
 def call_llm(client, prompt: str) -> str:
+    """Tries each model in turn. A busy model (503) is retried 3 times, then the next model is used."""
     def is_quota(msg):
         return "429" in msg or "RESOURCE_EXHAUSTED" in msg
-    for attempt in range(2):
-        try:
-            resp = client.models.generate_content(
-                model=GEMINI_MODEL, contents=prompt,
-                config=types.GenerateContentConfig(response_mime_type="application/json"))
-            return resp.text
-        except Exception as e:
-            msg = str(e)
-            if is_quota(msg):
-                raise QuotaError(msg[:200])
-            if "503" in msg and attempt == 0:
-                print("    Gemini is busy (503), retrying in 20 s...")
-                time.sleep(20)
-                continue
-            print(f"    generate_content failed ({msg[:120]}); trying the Interactions API...")
+    last, quota_hits = None, 0
+    for model in GEMINI_MODELS:
+        for attempt in range(3):
             try:
-                return client.interactions.create(model=GEMINI_MODEL, input=prompt).output_text
-            except Exception as e2:
-                if is_quota(str(e2)):
-                    raise QuotaError(str(e2)[:200])
-                raise
+                resp = client.models.generate_content(
+                    model=model, contents=prompt,
+                    config=types.GenerateContentConfig(response_mime_type="application/json"))
+                return resp.text
+            except Exception as e:
+                msg, last = str(e), e
+                if is_quota(msg):
+                    print(f"    {model}: daily quota reached")
+                    quota_hits += 1
+                    break
+                if "503" in msg or "UNAVAILABLE" in msg or "high demand" in msg:
+                    wait = 20 * (attempt + 1)
+                    print(f"    {model} is busy (503), retrying in {wait} s ({attempt + 1}/3)...")
+                    time.sleep(wait)
+                    continue
+                if "404" in msg or "NOT_FOUND" in msg:
+                    print(f"    {model} is not available for this key")
+                    break
+                try:  # other error: try the newer Interactions API once for this model
+                    return client.interactions.create(model=model, input=prompt).output_text
+                except Exception as e2:
+                    last = e2
+                    break
+    if quota_hits == len(GEMINI_MODELS):
+        raise QuotaError("all models are at their daily limit")
+    raise last
 
 
 def normalize(data: dict) -> dict:
@@ -594,11 +605,18 @@ def git_push(files):
         print("git was not found: results are saved locally. Push them from VS Code "
               "(Source Control: commit jobs.json and seen_jobs.json, then Sync Changes).")
         return
+    # Safety: never upload the private files, even if they were committed by mistake.
+    tracked = git("ls-files", ".env", "profile.txt")[1].strip()
+    if tracked:
+        print(f"SAFETY STOP: these private files are tracked by git: {tracked.split()}. "
+              "Nothing was uploaded. Untrack them with:  git rm --cached .env profile.txt  (see SETUP.md).")
+        return
     git("add", *files)
-    if git("diff", "--cached", "--quiet")[0] == 0:
+    if git("diff", "--cached", "--quiet", "--", *files)[0] == 0:
         print("Nothing new to push.")
         return
-    code, out = git("commit", "-m", f"jobs: update {datetime.now():%Y-%m-%d %H:%M}")
+    # Commit ONLY these files, even if other files happen to be staged.
+    code, out = git("commit", "-m", f"jobs: update {datetime.now():%Y-%m-%d %H:%M}", "--", *files)
     if code != 0:
         print(f"git commit FAILED, nothing was uploaded: {out[:300]}")
         if "tell me who you are" in out or "user.email" in out or "user.name" in out:
@@ -607,7 +625,20 @@ def git_push(files):
         return
     code, out = git("push")
     print("git push: done, the dashboard will refresh in a minute or two." if code == 0
-          else f"git push FAILED: {out[:300]}")
+          else f"git push FAILED: {out[:600]}")
+
+
+def preflight() -> None:
+    """Stops right away (instead of after 20 minutes) when the network blocks secure connections."""
+    for url in ("https://github.com", "https://generativelanguage.googleapis.com", "https://www.hellowork.com"):
+        try:
+            requests.head(url, timeout=10, headers=HEADERS)
+        except requests.exceptions.SSLError:
+            raise SystemExit(f"Your network is blocking secure connections to {url} (certificate error). "
+                             "Check for a VPN, proxy, antivirus web protection, or a Wi-Fi login page, "
+                             "or switch to another network, then run again.")
+        except requests.exceptions.RequestException as e:
+            print(f"Warning: could not reach {url} ({str(e)[:80]})")
 
 
 # ---------- main ----------
@@ -639,6 +670,7 @@ def main():
     profile = load_profile()
     if not os.environ.get("GEMINI_API_KEY"):
         raise SystemExit("GEMINI_API_KEY is missing: put it in the .env file (see SETUP.md).")
+    preflight()
     print(f"=== Radar run {datetime.now():%Y-%m-%d %H:%M} | window {HOURS_OLD} h | sources: "
           f"{', '.join(JOBSPY_SITES + ['hellowork', 'francetravail'])} ===")
     git_pull()
@@ -708,11 +740,17 @@ def main():
             except Exception as e:
                 print(f"  AI error: {e}")
                 failures += 1
-                if failures >= 3:
-                    print("Too many AI failures; stopping. The remaining jobs retry next run.")
+                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                    print("  Gemini is overloaded right now; waiting 2 minutes before the next batch...")
+                    time.sleep(120)
+                if failures >= 5:
+                    print("Too many AI failures; stopping. The remaining jobs retry next run. If the errors above "
+                          "mention a certificate or a connection, your network is blocking secure connections.")
                     break
                 time.sleep(AI_PAUSE_SECONDS)
                 continue
+            if len(results) < len(batch):
+                print(f"  Gemini answered for {len(results)} of {len(batch)} jobs; the others are retried next run.")
             for i, job in enumerate(batch):
                 result = results.get(i)
                 if result is None:
